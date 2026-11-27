@@ -3,9 +3,13 @@
 
 # Domains resolved by the VPN's DNS. Everything else goes to the LAN's DNS.
 # A suffix covers all of its subdomains.
+# Each entry's own IPv4 addresses are also routed into the tunnel (looked up on
+# every `fd` run), for public sites that only accept the company's IP. Subdomains
+# aren't routed automatically: list such a host itself, e.g. restricted.example.com.
 FD_DOMAINS=(
   corp.example.com
   internal.example.net
+  restricted.example.com
 )
 
 # Networks routed into the tunnel. Everything else goes through the local router.
