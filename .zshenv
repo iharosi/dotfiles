@@ -23,6 +23,7 @@ export FNM_LOGLEVEL=info
 
 # Java
 export JAVA_HOME="/Library/Java/JavaVirtualMachines/zulu-21.jdk/Contents/Home"
+export JAVA_JDK="$BREW/opt/openjdk/bin"
 
 # Android
 export ANDROID_HOME=$HOME/Library/Android/sdk
@@ -48,6 +49,9 @@ export IDF_CCACHE_ENABLE=1
 
 # KiCad
 export PATH="$HOME/Applications/KiCad/KiCad.app/Contents/MacOS:$PATH"
+
+# oMLX
+export PATH="$HOME/.omlx/bin:$PATH"
 
 export GREP_OPTIONS="--color=auto"
 export LESS_TERMCAP_md="$ORANGE"

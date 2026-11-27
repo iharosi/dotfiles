@@ -23,17 +23,17 @@
   dc = diff --cached
 
   # Diff only files with color
-  df = "!f() { git diff --name-status \"$@\" | while read i; do if [[ ${i:0:1} == \"M\" ]]; then echo \"\\033[32m $i \\033[0m\"; elif [[ ${i:0:1} == \"D\" ]]; then echo \"\\033[31m $i \\033[0m\"; elif [[ ${i:0:1} == \"A\" ]]; then echo \"\\033[33m $i \\033[0m\"; elif [[ ${i:0:1} == \"R\" ]]; then echo \"\\033[33m $i \\033[0m\"; else echo \"$i\"; fi; done; }; f"
+  df = "!f() { git diff --name-status \"$@\" | while IFS= read -r i; do case \"$i\" in M*) c=32;; D*) c=31;; A*|R*) c=33;; *) c=0;; esac; printf '\\033[%sm %s \\033[0m\\n' \"$c\" \"$i\"; done; }; f"
 
   # Diff only files with color included cached
-  dfc = "!f() { git diff --name-status --cached \"$@\" | while read i; do if [[ ${i:0:1} == \"M\" ]]; then echo \"\\033[32m $i \\033[0m\"; elif [[ ${i:0:1} == \"D\" ]]; then echo \"\\033[31m $i \\033[0m\"; elif [[ ${i:0:1} == \"A\" ]]; then echo \"\\033[33m $i \\033[0m\"; elif [[ ${i:0:1} == \"R\" ]]; then echo \"\\033[33m $i \\033[0m\"; else echo \"$i\"; fi; done; }; f"
+  dfc = "!git df --cached"
 
   # Pull in remote changes for the current repository and all its submodules
   p = pull --recurse-submodules
 
   # Remove branches that have already been merged with master
   # a.k.a. ‘delete merged’
-  dm = "!git branch --merged | grep -v '\\*' | xargs -n 1 git branch -d"
+  dm = "!git branch --merged | grep -vE '^[*+]|^[[:space:]]*(main|master|develop)$' | xargs -n 1 git branch -d"
 
   # List contributors with number of commits
   contrib = shortlog --summary --numbered
@@ -72,7 +72,7 @@
 
   # Prevent showing files whose names contain non-ASCII symbols as unversioned.
   # http://michael-kuehnel.de/git/2014/11/21/git-mac-osx-and-german-umlaute.html
-  precomposeunicode = false
+  precomposeunicode = true
 
   # Speed up commands involving untracked files such as `git status`.
   # https://git-scm.com/docs/git-update-index#_untracked_cache
@@ -84,9 +84,6 @@
 
   # Do not ignore file permissions
   fileMode = true
-
-  # Line ending type
-  eol = native
 
   # Use d-s-f theme for diffs (npm i -g diff-so-fancy)
   pager = diff-so-fancy | less --tabs=4 -RFX
@@ -120,10 +117,11 @@
 [commit]
   # https://help.github.com/articles/signing-commits-using-gpg/
   gpgsign = false
+  #template = ~/.gitmessage
 
 [help]
   # Automatically correct and execute mistyped commands
-  autocorrect = 20
+  autocorrect = prompt
 
 [push]
   # https://git-scm.com/docs/git-config#git-config-pushdefault
@@ -132,13 +130,10 @@
   followTags = true
 
 [filter "lfs"]
+  process = git-lfs filter-process
   required = true
   clean = git-lfs clean %f
   smudge = git-lfs smudge %f
 
 [pull]
   rebase = false
-  ff = true
-
-[commit]
-  #template = ~/.gitmessage

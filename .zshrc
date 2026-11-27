@@ -67,6 +67,7 @@ alias flushdns='dscacheutil -flushcache;sudo killall -HUP mDNSResponder;say flus
 alias locked='lsof +c 0 | grep "\.Trash"'
 alias sshaddkey='find ~/.ssh -maxdepth 1 -type f -name "id_*" ! -name "*.pub" ! -name "*.ppk" -exec ssh-add --apple-use-keychain {} \;'
 alias cl='claude'
+alias clr='claude --resume'
 
 # Load rbenv automatically
 #eval "$(rbenv init - zsh)"
