@@ -77,3 +77,37 @@ function server() {
 function tre() {
   tree -aC -I '.git|node_modules|bower_components' --dirsfirst "$@" | less -FRNX;
 }
+
+# Convert a video (e.g. screen recording .mov) to a high-quality GIF using a
+# generated palette. Output defaults to the input name with a .gif extension.
+function mov2gif() {
+  if ! command -v ffmpeg >/dev/null 2>&1; then
+    echo "mov2gif: ffmpeg is not installed (brew install ffmpeg)" >&2
+    return 1
+  fi
+
+  if [[ -z "$1" ]]; then
+    echo "usage: mov2gif <input> [output.gif]" >&2
+    return 1
+  fi
+
+  if [[ ! -f "$1" ]]; then
+    echo "mov2gif: input file not found: $1" >&2
+    return 1
+  fi
+
+  local input="$1"
+  local output="${2:-${input:r}.gif}"
+  local palette="${TMPDIR:-/tmp}/mov2gif-palette.png"
+
+  ffmpeg -y -i "$input" \
+    -vf "fps=30,scale=1200:-1:flags=lanczos,palettegen" \
+    "$palette" && \
+  ffmpeg -i "$input" -i "$palette" \
+    -lavfi "fps=30,scale=1200:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=sierra2_4a" \
+    "$output"
+  local ret=$?
+
+  rm -f "$palette"
+  return $ret
+}
